@@ -1,0 +1,26 @@
+{
+  "name": "homework-1-banking-transactions-api",
+  "version": "1.0.0",
+  "description": "Minimal in-memory REST API for banking transactions (AI-Assisted Development course, Homework 1)",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "seed": "node demo/seed.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "banking",
+    "transactions",
+    "rest-api",
+    "express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
