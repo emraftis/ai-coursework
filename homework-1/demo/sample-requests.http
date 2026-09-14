@@ -1,0 +1,176 @@
+### Banking Transactions API — sample requests
+### Open in VS Code (REST Client extension) or IntelliJ and click "Send Request".
+### Start the API first: ./demo/run.sh
+
+@baseUrl = http://localhost:3000
+@accountId = ACC-12345
+@otherAccount = ACC-67890
+
+### Health check — confirms the server is up
+GET {{baseUrl}}/health
+
+############################################################
+# Task 1 — core endpoints
+############################################################
+
+### Create a transfer (201)
+# @name createTransfer
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "fromAccount": "{{accountId}}",
+  "toAccount": "{{otherAccount}}",
+  "amount": 100.50,
+  "currency": "USD",
+  "type": "transfer"
+}
+
+### Create a deposit — no fromAccount (201)
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "toAccount": "{{accountId}}",
+  "amount": 2500.00,
+  "currency": "USD",
+  "type": "deposit"
+}
+
+### Create a withdrawal — no toAccount (201)
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "fromAccount": "{{accountId}}",
+  "amount": 250.75,
+  "currency": "USD",
+  "type": "withdrawal"
+}
+
+### Create a pending deposit — excluded from the balance (201)
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "toAccount": "{{accountId}}",
+  "amount": 5000.00,
+  "currency": "USD",
+  "type": "deposit",
+  "status": "pending"
+}
+
+### List all transactions (200)
+GET {{baseUrl}}/transactions
+
+### Get one transaction by id (200) — reuses the id from "createTransfer" above
+GET {{baseUrl}}/transactions/{{createTransfer.response.body.id}}
+
+### Get an account balance (200)
+GET {{baseUrl}}/accounts/{{accountId}}/balance
+
+############################################################
+# Task 3 — transaction history filters
+############################################################
+
+### Filter by account (matches either side of the transaction)
+GET {{baseUrl}}/transactions?accountId={{accountId}}
+
+### Filter by type
+GET {{baseUrl}}/transactions?type=transfer
+
+### Filter by date range (inclusive; adjust the dates to today)
+GET {{baseUrl}}/transactions?from=2026-01-01&to=2026-12-31
+
+### Combine every filter
+GET {{baseUrl}}/transactions?accountId={{accountId}}&type=transfer&from=2026-01-01&to=2026-12-31
+
+############################################################
+# Task 4, Option A — account summary
+############################################################
+
+### Totals, transaction count and most recent activity (200)
+GET {{baseUrl}}/accounts/{{accountId}}/summary
+
+############################################################
+# Task 2 — validation failures (all 400)
+############################################################
+
+### Negative amount, invalid currency and malformed account, reported together
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "fromAccount": "12345",
+  "toAccount": "{{otherAccount}}",
+  "amount": -5,
+  "currency": "XYZ",
+  "type": "transfer"
+}
+
+### More than two decimal places
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "fromAccount": "{{accountId}}",
+  "toAccount": "{{otherAccount}}",
+  "amount": 10.555,
+  "currency": "USD",
+  "type": "transfer"
+}
+
+### A deposit must not carry a fromAccount
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "fromAccount": "{{accountId}}",
+  "toAccount": "{{otherAccount}}",
+  "amount": 10,
+  "currency": "USD",
+  "type": "deposit"
+}
+
+### A transfer cannot target its own source account
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "fromAccount": "{{accountId}}",
+  "toAccount": "{{accountId}}",
+  "amount": 10,
+  "currency": "USD",
+  "type": "transfer"
+}
+
+### Unknown transaction type
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "fromAccount": "{{accountId}}",
+  "toAccount": "{{otherAccount}}",
+  "amount": 10,
+  "currency": "USD",
+  "type": "refund"
+}
+
+### Invalid filter value — rejected, not silently ignored
+GET {{baseUrl}}/transactions?type=refund
+
+### Malformed accountId filter
+GET {{baseUrl}}/transactions?accountId=12345
+
+############################################################
+# 404 handling
+############################################################
+
+### Unknown transaction id
+GET {{baseUrl}}/transactions/00000000-0000-0000-0000-000000000000
+
+### Account with no transactions
+GET {{baseUrl}}/accounts/ACC-99999/balance
+
+### Unknown route
+GET {{baseUrl}}/not-a-route

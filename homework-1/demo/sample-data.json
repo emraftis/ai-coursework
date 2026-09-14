@@ -1,0 +1,68 @@
+{
+  "description": "Sample transactions for the Banking Transactions API. Load with demo/seed.sh (or POST each entry to /transactions).",
+  "accounts": {
+    "ACC-12345": "Primary checking — used in the TASKS.md examples",
+    "ACC-67890": "Savings — receives transfers",
+    "ACC-AB123": "Business account — multi-currency, includes a pending transaction"
+  },
+  "transactions": [
+    {
+      "toAccount": "ACC-12345",
+      "amount": 2500.00,
+      "currency": "USD",
+      "type": "deposit"
+    },
+    {
+      "toAccount": "ACC-67890",
+      "amount": 1000.00,
+      "currency": "USD",
+      "type": "deposit"
+    },
+    {
+      "fromAccount": "ACC-12345",
+      "amount": 250.75,
+      "currency": "USD",
+      "type": "withdrawal"
+    },
+    {
+      "fromAccount": "ACC-12345",
+      "toAccount": "ACC-67890",
+      "amount": 100.50,
+      "currency": "USD",
+      "type": "transfer"
+    },
+    {
+      "fromAccount": "ACC-12345",
+      "toAccount": "ACC-AB123",
+      "amount": 400.00,
+      "currency": "USD",
+      "type": "transfer"
+    },
+    {
+      "fromAccount": "ACC-67890",
+      "amount": 19.99,
+      "currency": "USD",
+      "type": "withdrawal"
+    },
+    {
+      "toAccount": "ACC-AB123",
+      "amount": 750.00,
+      "currency": "EUR",
+      "type": "deposit"
+    },
+    {
+      "toAccount": "ACC-AB123",
+      "amount": 5000.00,
+      "currency": "USD",
+      "type": "deposit",
+      "status": "pending"
+    },
+    {
+      "fromAccount": "ACC-AB123",
+      "amount": 60.00,
+      "currency": "EUR",
+      "type": "withdrawal",
+      "status": "failed"
+    }
+  ]
+}
